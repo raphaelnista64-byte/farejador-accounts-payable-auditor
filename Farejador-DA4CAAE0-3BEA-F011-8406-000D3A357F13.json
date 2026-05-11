@@ -1,0 +1,516 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_excelonlinebusiness": {
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedexcelonlinebusiness_c2448"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "metadata": {
+        "defaultToEmbeddedConnections": true
+      },
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "description": "FavorecidoInput",
+                  "title": "Texto",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_1": {
+                  "description": "MesInput",
+                  "title": "Texto 1",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text",
+                "text_1"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "b8f61c18-7224-4f8a-9c5f-72fbce5df764"
+          }
+        }
+      },
+      "actions": {
+        "Respond_to_the_agent": {
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "saidatotalgeral": {
+                  "title": "SaidaTotalGeral",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_favorecido": {
+                  "title": "Saida_Favorecido",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_vlparcela": {
+                  "title": "Saida_VlParcela",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_mes": {
+                  "title": "Saida_Mes",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_vencimento": {
+                  "title": "Saida_Vencimento",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_datapagamento": {
+                  "title": "Saida_DataPagamento",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_observacao": {
+                  "title": "Saida_Observacao",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "saida_filial": {
+                  "title": "Saida_Filial",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "totalgasto_final": {
+                  "title": "TotalGasto_Final",
+                  "description": "",
+                  "type": "number",
+                  "x-ms-content-hint": "NUMBER",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "saidatotalgeral": "@{if(greater(variables('TotalGasto'), 0), string(variables('TotalGasto')), '')}",
+              "saida_favorecido": "@{if(equals(variables('TotalGasto'), 0), variables('vDetFavorecido'), '')}",
+              "saida_vlparcela": "@{if(equals(variables('TotalGasto'), 0), variables('vDetVlParcela'), '')}",
+              "saida_mes": "@{if(equals(variables('TotalGasto'), 0), variables('vDetMes'), '')}",
+              "saida_vencimento": "@{if(equals(variables('TotalGasto'), 0), variables('vDetVencimento'), '')}",
+              "saida_datapagamento": "@{if(equals(variables('TotalGasto'), 0), variables('vDetDataPagamento'), '')}",
+              "saida_observacao": "@{if(equals(variables('TotalGasto'), 0), variables('vDetObservacao'), '')}",
+              "saida_filial": "@{if(equals(variables('TotalGasto'), 0), variables('vDetFilial'), '')}",
+              "totalgasto_final": "@variables('TotalGasto')"
+            }
+          },
+          "runAfter": {
+            "Condição": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "81c94f73-dd52-465c-ad3b-a4686da63cc3"
+          }
+        },
+        "Inicializar_variável": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vListaDespesas",
+                "type": "array"
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Listar_linhas_presentes_em_uma_tabela": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "me",
+              "drive": "b!uVM0aWfjSki9hsTBSZJWn6b3pBHHiytEsxm38HxB459CGu2hVjgMQaF08vX_FCMV",
+              "file": "01XU65X35ECPCXA6L25VAKHKGYN6OZPB2P",
+              "table": "{D7D89170-2210-4420-A2B9-DCD2AC4F3A28}"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+              "operationId": "GetItems",
+              "connectionName": "shared_excelonlinebusiness"
+            }
+          },
+          "runAfter": {
+            "Inicializar_variável_9": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "01XU65X35YJPMOBBRG5ZG3ODB7LKGI6RIJ": "/Documentos performece/Faejador/Planilha farejador de contas - Fev.xlsx",
+            "01XU65X35ECPCXA6L25VAKHKGYN6OZPB2P": "/Documentos performece/Faejador/Farejador nova planilha.xlsx",
+            "tableId": "{D7D89170-2210-4420-A2B9-DCD2AC4F3A28}"
+          }
+        },
+        "Atualizar_lista_filtrada": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vListaDespesas",
+            "value": "@body('Favorecido')"
+          },
+          "runAfter": {
+            "Mês": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Condição": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@triggerBody()?['text_1']",
+                  "todos"
+                ]
+              },
+              {
+                "equals": [
+                  "@triggerBody()?['text_1']",
+                  "total"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Aplicar_a_cada": {
+              "type": "Foreach",
+              "foreach": "@variables('vListaDespesas')",
+              "actions": {
+                "Incrementar_Total_GASTO": {
+                  "type": "IncrementVariable",
+                  "inputs": {
+                    "name": "TotalGasto",
+                    "value": "@float(item()?['Vl. Parcela'])"
+                  }
+                },
+                "vfAVORECIDO": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetFavorecido",
+                    "value": "@first(variables('vListaDespesas'))?['Favorecido']"
+                  },
+                  "runAfter": {
+                    "Incrementar_Total_GASTO": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "vParcela": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetVlParcela",
+                    "value": "@first(variables('vListaDespesas'))?['ValorParcela']"
+                  },
+                  "runAfter": {
+                    "vfAVORECIDO": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "VDaMês": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetMes",
+                    "value": "@first(variables('vListaDespesas'))?['MesPagamento']"
+                  },
+                  "runAfter": {
+                    "vParcela": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "VVencimento": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetVencimento",
+                    "value": "@first(variables('vListaDespesas'))?['Vencimento']"
+                  },
+                  "runAfter": {
+                    "VDaMês": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "VDataDoPaga": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetDataPagamento",
+                    "value": "@first(variables('vListaDespesas'))?['DataPagamento']"
+                  },
+                  "runAfter": {
+                    "VVencimento": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "VObservação": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetObservacao",
+                    "value": "@first(variables('vListaDespesas'))?['Observacao']"
+                  },
+                  "runAfter": {
+                    "VDataDoPaga": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "VFilial": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "vDetFilial",
+                    "value": "@first(variables('vListaDespesas'))['Filial']"
+                  },
+                  "runAfter": {
+                    "VObservação": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Definir_total_gasto": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "TotalGasto",
+                  "value": 0
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Definir_variável_12": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_1": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TotalGasto",
+                "type": "float",
+                "value": 0
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_2": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetFavorecido",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_1": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_3": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetVlParcela",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_2": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_4": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetMes",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_3": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_5": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetVencimento",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_4": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_6": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetDataPagamento",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_5": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_7": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetObservacao",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_6": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Inicializar_variável_9": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "vDetFilial",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "Inicializar_variável_7": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Favorecido": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Listar_linhas_presentes_em_uma_tabela')?['body/value']",
+            "where": "@contains(item()?['Favorecido'],triggerBody()?['text'])"
+          },
+          "runAfter": {
+            "Listar_linhas_presentes_em_uma_tabela": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Mês": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Listar_linhas_presentes_em_uma_tabela')?['body/value']",
+            "where": "@equals(item()?['Mês do Pagamento'],variables('vDetMes'))"
+          },
+          "runAfter": {
+            "Favorecido": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Definir_variável_12": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "TotalGasto",
+            "value": "@xpath(xml(json(concat('{\"body\":{\"value\":', body('Favorecido'), '}}'))), 'sum(//vDetValor)')"
+          },
+          "runAfter": {
+            "Atualizar_lista_filtrada": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "description": "When an agent calls the flow and send back a response."
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
